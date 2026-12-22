@@ -1,0 +1,23 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}{{ 'Edit' if rid else 'Add' }} {{ cfg.singular|lower }}{% endblock %}
+{% block admin_title %}{{ 'Edit' if rid else 'Add' }} {{ cfg.singular|lower }}{% endblock %}
+{% block admin_content %}
+<div class="card shadow-sm" style="max-width:820px"><div class="card-body p-4">
+<form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>{{ m.csrf() }}
+  {% for f in cfg.fields %}
+    {% set val = values.get(f.name) %}
+    {% if f.type == 'checkbox' %}<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="{{ f.name }}" id="f_{{ f.name }}" {{ 'checked' if val }}><label class="form-check-label" for="f_{{ f.name }}">{{ f.label }}</label></div>
+    {% elif f.type == 'textarea' %}{{ m.field(f.name, f.label, val, 'textarea', f.required, help=f.hint or '', attrs='maxlength="%d"'|format(f.max_len)) }}
+    {% elif f.type == 'select' %}<div class="mb-3"><label class="form-label" for="f_{{ f.name }}">{{ f.label }}</label><select class="form-select" name="{{ f.name }}" id="f_{{ f.name }}">{% for o in f.options %}{% set ov = o[0] if o is not string else o %}{% set ol = o[1] if o is not string else o %}<option value="{{ ov }}" {{ 'selected' if val|string == ov|string }}>{{ ol }}</option>{% endfor %}</select></div>
+    {% elif f.type == 'image' %}{% set col = image_col(cfg, f) %}<div class="mb-3"><label class="form-label" for="f_{{ f.name }}">{{ f.label }}</label>
+      {% if values.get(col) %}<div class="mb-2"><img src="{{ url_for('static', filename=values.get(col)) }}" height="80" class="rounded border" alt=""></div>{% endif %}
+      <input class="form-control" type="file" name="{{ f.name }}" id="f_{{ f.name }}" accept=".png,.jpg,.jpeg,.webp,.gif"><div class="form-text">{{ f.hint or 'PNG, JPG, WEBP or GIF, up to 8 MB.' }}{% if values.get(col) %} Leave empty to keep the current image.{% endif %}</div></div>
+    {% elif f.type == 'number' %}{{ m.field(f.name, f.label, val, 'number', f.required, help=f.hint or '', attrs='min="0" max="100000"') }}
+    {% elif f.type == 'date' %}{{ m.field(f.name, f.label, val.isoformat() if val and val.isoformat is defined else val, 'date', f.required) }}
+    {% elif f.type == 'url' %}{{ m.field(f.name, f.label, val, 'url', f.required, 'https://', help=f.hint or '') }}
+    {% else %}{{ m.field(f.name, f.label, val, 'text', f.required, help=f.hint or '', attrs='maxlength="%d"'|format(f.max_len)) }}{% endif %}
+  {% endfor %}
+  <button class="btn btn-primary" type="submit" data-loading>Save</button> <a class="btn btn-light" href="{{ url_for('admin.crud_list', entity=entity) }}">Cancel</a>
+</form></div></div>
+{% endblock %}

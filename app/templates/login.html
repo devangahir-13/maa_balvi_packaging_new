@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="container"><div class="row justify-content-center"><div class="col-md-8 col-lg-5">
+  <div class="card auth-card shadow"><div class="card-body p-4 p-md-5">
+    <h1 class="h3 mb-1">Welcome back</h1><p class="text-muted mb-4">Log in to your Maa Balvi Packaging account.</p>
+    <form method="post" class="needs-validation" novalidate>
+      {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+      {{ m.field('email', 'Email address', email, 'email', true, 'you@example.com', attrs='autocomplete="email"') }}
+      {{ m.field('password', 'Password', '', 'password', true, attrs='autocomplete="current-password"') }}
+      <div class="d-flex justify-content-between mb-3"><span></span><a href="{{ url_for('auth.forgot_password') }}" class="small">Forgot password?</a></div>
+      <button class="btn btn-primary w-100" type="submit" data-loading>Login</button>
+    </form>
+    <p class="text-center mt-4 mb-0 small">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div></div>
+</div></div></div></section>
+{% endblock %}

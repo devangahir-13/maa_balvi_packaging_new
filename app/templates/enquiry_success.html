@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Enquiry Submitted{% endblock %}
+{% block content %}
+<section class="section"><div class="container text-center" style="max-width:680px">
+  <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+  <h1 class="h2 mt-3">Thank you! Your enquiry has been received.</h1>
+  <p class="lead text-muted">Your enquiry ID is</p>
+  <div class="enquiry-code">{{ code }}</div>
+  <p class="text-muted mt-3">Please keep this ID for reference. A confirmation has been sent to your email (if email is configured) and our team will get back to you shortly.</p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+    {% if current_user %}<a class="btn btn-primary" href="{{ url_for('dashboard.enquiries') }}">View my enquiries</a>{% else %}<a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create an account to track enquiries</a>{% endif %}
+    <a class="btn btn-outline-primary" href="{{ url_for('products.listing') }}">Continue browsing</a>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'dashboard_base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Enquiry {{ enq.enquiry_code }}{% endblock %}
+{% block dash_title %}Enquiry {{ enq.enquiry_code }}{% endblock %}
+{% block dash_content %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><div><div class="text-muted small">Submitted {{ enq.created_at|fmt_datetime }}</div></div>{{ m.badge(enq.status) }}</div>
+  {% if service %}<p><strong>Service:</strong> {{ service.title }}</p>{% endif %}
+  {% if items %}<table class="table table-sm"><thead><tr><th>Machine</th><th>Qty</th></tr></thead><tbody>{% for i in items %}<tr><td>{{ i.product_name }}</td><td>{{ i.quantity }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  <p class="mb-1"><strong>Budget:</strong> {{ enq.budget_range or '-' }}</p><p class="mb-0"><strong>Your message:</strong><br>{{ enq.message|nl2br }}</p>
+</div></div>
+<div class="card shadow-sm mb-4"><div class="card-header bg-white"><strong>Replies from our team</strong></div><div class="list-group list-group-flush">
+  {% for r in responses %}<div class="list-group-item"><div class="small text-muted">{{ r.created_at|fmt_datetime }}</div>{{ r.body|nl2br }}</div>{% else %}<div class="list-group-item text-muted">No replies yet.</div>{% endfor %}</div></div>
+{% if quotes %}<div class="card shadow-sm"><div class="card-header bg-white"><strong>Quotations</strong></div><div class="list-group list-group-flush">
+  {% for q in quotes %}<div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"><div><strong>{{ q.quotation_number }}</strong> &middot; {{ q.total|inr(2) }} {{ m.badge(q.status) }}</div>
+    <div><a class="btn btn-sm btn-outline-primary" href="{{ url_for('dashboard.quotation', qid=q.id) }}">View</a> <a class="btn btn-sm btn-primary" href="{{ url_for('dashboard.quotation_download', qid=q.id) }}">PDF</a></div></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}

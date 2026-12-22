@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block meta_description %}{{ product.short_description }}{% endblock %}
+{% block content %}
+<section class="container pt-4"><nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Home</a></li><li class="breadcrumb-item"><a href="{{ url_for('products.listing') }}">Products</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('products.listing', category=product.category_slug) }}">{{ product.category_name }}</a></li><li class="breadcrumb-item active">{{ product.name }}</li></ol></nav></section>
+<section class="container"><div class="row g-5">
+  <div class="col-lg-6">
+    <img id="mainImage" class="img-fluid rounded-4 shadow-sm w-100" src="{{ m.img(images[0].image_path if images else None) }}" alt="{{ product.name }}">
+    {% if images|length > 1 %}<div class="d-flex gap-2 mt-3 flex-wrap">{% for im in images %}<img class="thumb" data-full="{{ m.img(im.image_path) }}" src="{{ m.img(im.image_path) }}" alt="{{ im.alt_text or product.name }}" loading="lazy">{% endfor %}</div>{% endif %}
+  </div>
+  <div class="col-lg-6">
+    <div class="small text-uppercase text-primary fw-semibold">{{ product.category_name }}</div>
+    <h1 class="h2">{{ product.name }}</h1>
+    <div class="text-muted mb-3">Product code: <strong>{{ product.product_code }}</strong> &middot; <span class="badge {{ 'text-bg-success' if product.availability == 'In Stock' else ('text-bg-warning' if product.availability == 'Made to Order' else 'text-bg-secondary') }}">{{ product.availability }}</span></div>
+    <p class="lead">{{ product.short_description }}</p>
+    <div class="fs-3 fw-bold text-navy mb-3">{% if product.price %}{{ product.price|inr }} <small class="fs-6 text-muted">ex-works, excl. taxes</small>{% else %}Price on request{% endif %}</div>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a class="btn btn-warning fw-semibold" href="{{ url_for('enquiries.new_enquiry', product=product.id) }}"><i class="fa-solid fa-file-invoice me-2"></i>Request Quotation</a>
+    </div>
+    <div class="row g-2 spec-quick">
+      {% for label, val in [('Capacity', product.capacity), ('Operating speed', product.operating_speed), ('Power', product.power_consumption), ('Dimensions', product.dimensions), ('Weight', product.weight), ('Material', product.material)] if val %}
+      <div class="col-6"><div class="spec-box"><div class="small text-muted">{{ label }}</div><div class="fw-semibold">{{ val }}</div></div></div>{% endfor %}
+    </div>
+  </div>
+</div></section>
+<section class="container mt-5"><div class="row g-5">
+  <div class="col-lg-7"><h3>Description</h3><p class="text-muted">{{ product.description }}</p></div>
+  <div class="col-lg-5"><h3>Technical specifications</h3>
+    <table class="table table-striped spec-table"><tbody>
+      {% for label, val in [('Machine capacity', product.capacity), ('Operating speed', product.operating_speed), ('Power consumption', product.power_consumption), ('Dimensions', product.dimensions), ('Weight', product.weight), ('Material', product.material)] if val %}<tr><th>{{ label }}</th><td>{{ val }}</td></tr>{% endfor %}
+      {% for s in specs %}<tr><th>{{ s.spec_name }}</th><td>{{ s.spec_value }}</td></tr>{% endfor %}</tbody></table></div>
+</div></section>
+{% if related %}<section class="container mt-5"><h3 class="mb-4">Related machines</h3><div class="row g-4">{% for p in related %}<div class="col-md-6 col-lg-3">{{ m.product_card(p) }}</div>{% endfor %}</div></section>{% endif %}
+{% endblock %}

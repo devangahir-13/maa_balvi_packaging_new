@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}FAQ{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Frequently Asked Questions</h1></div></section>
+<section class="section"><div class="container" style="max-width:860px">
+  <div class="accordion" id="faqAcc">{% for f in faqs %}<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button {{ '' if loop.first else 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ f.id }}">{{ f.question }}</button></h2>
+    <div id="faq{{ f.id }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#faqAcc"><div class="accordion-body">{{ f.answer|nl2br }}</div></div></div>
+  {% else %}{{ m.empty('fa-circle-question', 'No FAQs yet', '') }}{% endfor %}</div>
+  <p class="text-center mt-4">Still have questions? <a href="{{ url_for('contact.contact') }}">Contact us</a>.</p>
+</div></section>
+{% endblock %}

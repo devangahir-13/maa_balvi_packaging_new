@@ -1,0 +1,24 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Enquiry {{ enq.enquiry_code }}{% endblock %}
+{% block admin_title %}Enquiry {{ enq.enquiry_code }}{% endblock %}
+{% block admin_content %}
+<div class="row g-4"><div class="col-xl-8">
+  <div class="card shadow-sm mb-4"><div class="card-body"><div class="d-flex justify-content-between flex-wrap gap-2"><h5>{{ enq.customer_name }}</h5>{{ m.badge(enq.status) }}</div>
+    <div class="row small mb-3"><div class="col-md-6"><i class="fa-solid fa-building me-1"></i>{{ enq.company_name or '-' }}<br><i class="fa-solid fa-envelope me-1"></i><a href="mailto:{{ enq.email }}">{{ enq.email }}</a><br><i class="fa-solid fa-phone me-1"></i>{{ enq.phone }}</div>
+      <div class="col-md-6"><i class="fa-solid fa-location-dot me-1"></i>{{ enq.address or '-' }}<br><i class="fa-solid fa-wallet me-1"></i>Budget: {{ enq.budget_range or '-' }}<br><i class="fa-solid fa-calendar me-1"></i>{{ enq.created_at|fmt_datetime }}</div></div>
+    {% if service %}<p><strong>Service enquiry:</strong> {{ service.title }}</p>{% endif %}
+    {% if items %}<table class="table table-sm"><thead><tr><th>Machine</th><th>Qty</th></tr></thead><tbody>{% for i in items %}<tr><td>{% if i.product_id %}{{ i.product_name }}{% else %}{{ i.product_name }}{% endif %}</td><td>{{ i.quantity }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+    <p class="mb-2"><strong>Message</strong><br>{{ enq.message|nl2br }}</p>
+    {% if enq.attachment_path %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.enquiry_attachment', eid=enq.id) }}"><i class="fa-solid fa-paperclip me-1"></i>{{ enq.attachment_name }}</a>{% endif %}</div></div>
+  <div class="card shadow-sm mb-4"><div class="card-header bg-white"><strong>Conversation &amp; internal notes</strong></div><div class="list-group list-group-flush">
+    {% for msg in msgs %}<div class="list-group-item {{ 'note-item' if msg.kind == 'note' }}"><div class="small text-muted">{{ 'Internal note' if msg.kind == 'note' else 'Reply sent to customer' }} &middot; {{ msg.full_name or 'Admin' }} &middot; {{ msg.created_at|fmt_datetime }}</div>{{ msg.body|nl2br }}</div>{% else %}<div class="list-group-item text-muted">No messages yet.</div>{% endfor %}</div></div>
+  <div class="row g-3"><div class="col-md-6"><form method="post" action="{{ url_for('admin.enquiry_respond', eid=enq.id) }}" class="card shadow-sm h-100"><div class="card-body">{{ m.csrf() }}<h6>Respond to customer</h6><textarea class="form-control mb-2" name="body" rows="4" required minlength="5" placeholder="Message emailed to {{ enq.email }}"></textarea><button class="btn btn-primary btn-sm" data-loading><i class="fa-solid fa-paper-plane me-1"></i>Send response</button></div></form></div>
+    <div class="col-md-6"><form method="post" action="{{ url_for('admin.enquiry_note', eid=enq.id) }}" class="card shadow-sm h-100"><div class="card-body">{{ m.csrf() }}<h6>Add internal note</h6><textarea class="form-control mb-2" name="body" rows="4" required minlength="2" placeholder="Only visible to admins"></textarea><button class="btn btn-outline-primary btn-sm">Add note</button></div></form></div></div>
+</div><div class="col-xl-4">
+  <div class="card shadow-sm mb-4"><div class="card-body"><h6>Update status</h6><form method="post" action="{{ url_for('admin.enquiry_status', eid=enq.id) }}">{{ m.csrf() }}<select class="form-select mb-2" name="status">{% for s in statuses %}<option {{ 'selected' if s == enq.status }}>{{ s }}</option>{% endfor %}</select><button class="btn btn-primary w-100">Update status</button></form></div></div>
+  <div class="card shadow-sm"><div class="card-body"><h6>Quotations</h6>
+    {% for q in quotes %}<div class="d-flex justify-content-between align-items-center mb-2"><a href="{{ url_for('admin.quotation_view', qid=q.id) }}">{{ q.quotation_number }}</a><span>{{ m.badge(q.status) }}</span></div>{% else %}<p class="small text-muted">No quotation yet.</p>{% endfor %}
+    <a class="btn btn-warning w-100 mt-2" href="{{ url_for('admin.quotation_new', enquiry_id=enq.id) }}"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Create quotation</a></div></div>
+</div></div>
+{% endblock %}

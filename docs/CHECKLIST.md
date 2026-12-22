@@ -1,0 +1,16 @@
+# Build checklist (all phases completed)
+- [x] 1 Architecture & plan (README, docs/ARCHITECTURE.md)
+- [x] 2 Database schema (`database.sql`, 32 tables) and sample data (`seed.py`, `seed_data.py`)
+- [x] 3 Flask setup (`app/__init__.py`, `config.py`, `extensions.py`, `security.py`)
+- [x] 4 Authentication & users
+- [x] 5 Public website frontend
+- [x] 6 Product catalogue & management
+- [x] 7 Enquiries & quotations
+- [x] 8 ~~Itinerary generator~~ (removed at the owner's request)
+- [x] 9 Customer dashboard
+- [x] 10 Admin dashboard (+ generic CRUD for content tables)
+- [x] 11 Gallery, services, industries, contact
+- [x] 12 Security & validation
+- [x] 13 Tests (85) and debugging
+- [x] 14 Documentation
+- [x] 15 ZIP archive

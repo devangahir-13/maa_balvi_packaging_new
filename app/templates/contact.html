@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Contact Us{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Contact Us</h1><p>We would love to hear from you.</p></div></section>
+<section class="section"><div class="container"><div class="row g-5">
+  <div class="col-lg-5">
+    <h3 class="mb-4">{{ site.get('company_name', '') }}</h3>
+    <ul class="list-unstyled contact-list">
+      <li><i class="fa-solid fa-location-dot"></i><div><strong>Office address</strong><br>{{ site.get('address', '') }}</div></li>
+      <li><i class="fa-solid fa-phone"></i><div><strong>Contact number</strong><br>{{ site.get('phone', '') }}</div></li>
+      <li><i class="fa-solid fa-envelope"></i><div><strong>Email</strong><br>{{ site.get('email', '') }}</div></li>
+      <li><i class="fa-solid fa-clock"></i><div><strong>Business hours</strong><br>{{ site.get('business_hours', '') }}</div></li></ul>
+    <div id="map" class="map-box" data-lat="{{ site.get('map_lat', '22.3039') }}" data-lng="{{ site.get('map_lng', '70.8022') }}" data-label="{{ site.get('company_name', '') }}"></div>
+    <p class="small text-muted mt-2">Map location is a placeholder - update coordinates in Admin &rarr; Settings.</p>
+  </div>
+  <div class="col-lg-7"><div class="card shadow-sm"><div class="card-body p-4">
+    <h3 class="mb-3">Send us a message</h3>
+    <form method="post" class="needs-validation" novalidate>{{ m.csrf() }}
+      <div class="row"><div class="col-md-6">{{ m.field('name', 'Name', form.name, 'text', true, attrs='minlength="2" maxlength="120"') }}</div><div class="col-md-6">{{ m.field('email', 'Email', form.email, 'email', true) }}</div></div>
+      <div class="row"><div class="col-md-6">{{ m.field('phone', 'Phone', form.phone, 'tel') }}</div><div class="col-md-6">{{ m.field('subject', 'Subject', form.subject, 'text', true, attrs='minlength="3" maxlength="200"') }}</div></div>
+      {{ m.field('message', 'Message', form.message, 'textarea', true, attrs='minlength="10" maxlength="3000"') }}
+      <button class="btn btn-primary" type="submit" data-loading><i class="fa-solid fa-paper-plane me-2"></i>Send message</button>
+    </form></div></div></div>
+</div></div></section>
+{% endblock %}
+{% block extra_js %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="{{ url_for('static', filename='js/maps.js') }}"></script>{% endblock %}

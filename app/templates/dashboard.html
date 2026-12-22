@@ -1,0 +1,22 @@
+{% extends 'dashboard_base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}My Dashboard{% endblock %}
+{% block dash_title %}Welcome, {{ current_user.full_name }}{% endblock %}
+{% block dash_content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6"><div class="stat-card"><i class="fa-solid fa-clipboard-list"></i><div><div class="num">{{ counts.enquiries }}</div><div class="small text-muted">Total enquiries</div></div></div></div>
+  <div class="col-sm-6"><div class="stat-card"><i class="fa-solid fa-hourglass-half"></i><div><div class="num">{{ counts.open }}</div><div class="small text-muted">Open enquiries</div></div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-6"><div class="card shadow-sm h-100"><div class="card-header bg-white d-flex justify-content-between"><strong>Profile</strong><a href="{{ url_for('auth.profile') }}" class="small">Edit</a></div>
+    <div class="card-body small"><div><strong>{{ current_user.full_name }}</strong></div><div class="text-muted">{{ current_user.email }}</div><div>{{ current_user.phone or '-' }}</div><div>{{ current_user.company or '' }}</div><div class="text-muted">{{ current_user.address or '' }}</div></div></div></div>
+  <div class="col-xl-6"><div class="card shadow-sm h-100"><div class="card-header bg-white d-flex justify-content-between"><strong>Notifications</strong>
+    <form method="post" action="{{ url_for('dashboard.mark_read') }}">{{ m.csrf() }}<button class="btn btn-link btn-sm p-0">Mark all read</button></form></div>
+    <ul class="list-group list-group-flush">{% for n in notes %}<li class="list-group-item small {{ '' if n.is_read else 'fw-semibold' }}">{% if n.link %}<a href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}<div class="text-muted fw-normal">{{ n.message }}</div></li>
+    {% else %}<li class="list-group-item text-muted small">No notifications.</li>{% endfor %}</ul></div></div>
+  <div class="col-12"><div class="card shadow-sm"><div class="card-header bg-white d-flex justify-content-between"><strong>Recent enquiries</strong><a href="{{ url_for('dashboard.enquiries') }}" class="small">View all</a></div>
+    {% if enquiries %}<div class="table-responsive"><table class="table mb-0 align-middle"><thead class="table-light"><tr><th>Enquiry ID</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for e in enquiries %}<tr><td>{{ e.enquiry_code }}</td><td>{{ e.created_at|fmt_date }}</td><td>{{ m.badge(e.status) }}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('dashboard.enquiry_detail', eid=e.id) }}">View</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="card-body">{{ m.empty('fa-clipboard-list', 'No enquiries yet', 'Request a quotation to get started.') }}</div>{% endif %}</div></div>
+</div>
+{% endblock %}

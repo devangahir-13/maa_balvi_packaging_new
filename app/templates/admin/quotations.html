@@ -1,0 +1,13 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Quotations{% endblock %}
+{% block admin_title %}Manage Quotations{% endblock %}
+{% block admin_content %}
+<form class="d-flex gap-2 mb-3" method="get"><select class="form-select" style="width:190px" name="status"><option value="">All statuses</option>{% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select><button class="btn btn-outline-primary">Filter</button></form>
+<p class="text-muted small">Quotations are created from an enquiry (open an enquiry and press <em>Create quotation</em>).</p>
+<div class="card shadow-sm">{% if rows %}<div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Number</th><th>Enquiry</th><th>Customer</th><th class="text-end">Total</th><th>Valid until</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for q in rows %}<tr><td><a href="{{ url_for('admin.quotation_view', qid=q.id) }}">{{ q.quotation_number }}</a></td><td>{{ q.enquiry_code }}</td><td>{{ q.customer_name }}</td><td class="text-end">{{ q.total|inr(2) }}</td><td>{{ q.valid_until|fmt_date if q.valid_until else '-' }}</td><td>{{ m.badge(q.status) }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.quotation_view', qid=q.id) }}">Open</a>
+      <form class="d-inline" method="post" action="{{ url_for('admin.quotation_delete', qid=q.id) }}" data-confirm="Delete quotation {{ q.quotation_number }}?">{{ m.csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-footer bg-white">{{ m.pager(pg) }}</div>{% else %}<div class="card-body">{{ m.empty('fa-file-invoice-dollar', 'No quotations yet', 'Create one from an enquiry.') }}</div>{% endif %}</div>
+{% endblock %}

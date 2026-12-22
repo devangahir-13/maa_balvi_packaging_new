@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} {{ title }}{% endblock %}
+{% block content %}
+<section class="container py-5 text-center">
+  <div class="display-1 fw-bold text-primary">{{ code }}</div>
+  <h1 class="h2 mb-3">{{ title }}</h1>
+  <p class="lead text-muted mb-4">
+    {% if code == 404 %}Sorry, we could not find the page you were looking for.
+    {% elif code == 403 %}You do not have permission to view this page. Please log in with an authorised account.
+    {% elif code == 500 %}Something went wrong on our side. Please try again in a moment.
+    {% elif code == 413 %}The file you uploaded is too large (maximum 8 MB).
+    {% else %}{{ description or 'The request could not be processed.' }}{% endif %}
+  </p>
+  <a class="btn btn-primary me-2" href="{{ url_for('main.home') }}">Back to Home</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('contact.contact') }}">Contact Support</a>
+</section>
+{% endblock %}

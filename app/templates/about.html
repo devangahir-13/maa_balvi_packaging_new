@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}About Us{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>About Us</h1><p>{{ site.get('tagline', '') }}</p></div></section>
+<section class="section"><div class="container"><div class="row g-5 align-items-center">
+  <div class="col-lg-7"><span class="section-kicker">Who we are</span><h2 class="section-title">Company introduction</h2><p class="text-muted">{{ site.get('about_intro', '') }}</p>
+    <h5 class="mt-4">Our history</h5><p class="text-muted">{{ site.get('about_history', '') }}</p></div>
+  <div class="col-lg-5"><div class="photo-stack">
+    <img class="img-fluid rounded-4 shadow about-photo" src="{{ url_for('static', filename='images/photos/workshop.webp') }}" alt="Our workshop in Rajkot">
+    <img class="img-fluid rounded-4 shadow photo-small" src="{{ url_for('static', filename='images/photos/office.webp') }}" alt="Our office" loading="lazy"></div></div>
+</div></div></section>
+<section class="section bg-soft"><div class="container"><div class="row g-4">
+  <div class="col-md-6"><div class="feature-card h-100"><div class="icon-circle"><i class="fa-solid fa-bullseye"></i></div><h4>Our mission</h4><p class="text-muted mb-0">{{ site.get('mission', '') }}</p></div></div>
+  <div class="col-md-6"><div class="feature-card h-100"><div class="icon-circle"><i class="fa-solid fa-eye"></i></div><h4>Our vision</h4><p class="text-muted mb-0">{{ site.get('vision', '') }}</p></div></div>
+</div></div></section>
+<section class="section"><div class="container"><div class="text-center mb-5"><span class="section-kicker">Company values</span><h2 class="section-title">What we stand for</h2></div>
+  <div class="row g-4">{% for p in pipe_rows(site.get('values', ''), 3) %}<div class="col-md-6 col-lg-3"><div class="feature-card h-100 text-center"><div class="icon-circle mx-auto"><i class="fa-solid {{ p[2] or 'fa-check' }}"></i></div><h5>{{ p[0] }}</h5><p class="text-muted mb-0">{{ p[1] }}</p></div></div>{% endfor %}</div></div></section>
+<section class="section bg-soft"><div class="container"><div class="row g-5">
+  <div class="col-lg-4"><h4><i class="fa-solid fa-industry text-primary me-2"></i>Manufacturing capabilities</h4><ul class="check-list">{% for ln in site.get('capabilities', '').splitlines() if ln.strip() %}<li>{{ ln }}</li>{% endfor %}</ul></div>
+  <div class="col-lg-4"><h4><i class="fa-solid fa-shield-halved text-primary me-2"></i>Quality assurance</h4><p class="text-muted">{{ site.get('quality_assurance', '') }}</p></div>
+  <div class="col-lg-4"><h4><i class="fa-solid fa-warehouse text-primary me-2"></i>Infrastructure</h4><p class="text-muted">{{ site.get('infrastructure', '') }}</p></div>
+</div></div></section>
+<section class="section"><div class="container"><div class="row g-5">
+  <div class="col-lg-6"><span class="section-kicker">Why customers choose us</span><h2 class="section-title">Reasons to partner with us</h2>
+    {% for p in pipe_rows(site.get('why_choose', ''), 3) %}<div class="d-flex gap-3 mb-3"><div class="icon-circle sm"><i class="fa-solid {{ p[2] or 'fa-check' }}"></i></div><div><h6 class="mb-1">{{ p[0] }}</h6><p class="text-muted small mb-0">{{ p[1] }}</p></div></div>{% endfor %}</div>
+  <div class="col-lg-6"><span class="section-kicker">Achievements</span><h2 class="section-title">Milestones</h2><ul class="check-list">{% for ln in site.get('achievements', '').splitlines() if ln.strip() %}<li>{{ ln }}</li>{% endfor %}</ul></div>
+</div></div></section>
+<section class="section bg-soft"><div class="container"><div class="text-center mb-5"><span class="section-kicker">Our team</span><h2 class="section-title">The people behind the machines</h2></div>
+  <div class="row g-4 justify-content-center">{% for t in team %}<div class="col-sm-6 col-lg-3"><div class="team-card text-center h-100">
+    {% if t.image_path %}<img src="{{ url_for('static', filename=t.image_path) }}" alt="{{ t.name }}" class="team-photo">{% else %}<div class="team-photo placeholder"><i class="fa-solid fa-user"></i></div>{% endif %}
+    <h5 class="mb-0">{{ t.name }}</h5><div class="text-primary small mb-2">{{ t.designation }}</div><p class="small text-muted mb-0">{{ t.bio }}</p></div></div>{% endfor %}</div>
+  {% if not team %}{{ m.empty('fa-people-group', 'Team details coming soon', '') }}{% endif %}</div></section>
+{% if factory_images %}<section class="section"><div class="container"><div class="text-center mb-4"><span class="section-kicker">Factory</span><h2 class="section-title">Inside our manufacturing facility</h2></div>
+  <div class="row g-3">{% for g in factory_images %}<div class="col-6 col-lg-3"><img class="img-fluid rounded-3 shadow-sm" src="{{ url_for('static', filename=g.image_path) }}" alt="{{ g.title }}" loading="lazy"></div>{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

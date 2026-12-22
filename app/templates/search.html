@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Search results{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Search results</h1><p>{% if q %}for &ldquo;{{ q }}&rdquo;{% else %}Type at least 2 characters to search{% endif %}</p></div></section>
+<section class="section"><div class="container">
+  <form class="row g-2 mb-4" method="get" action="{{ url_for('main.search') }}"><div class="col"><input class="form-control" name="q" value="{{ q }}" minlength="2" placeholder="Search machines and services" required></div><div class="col-auto"><button class="btn btn-primary">Search</button></div></form>
+  {% if q and not (products or services) %}{{ m.empty('fa-magnifying-glass', 'No results found', 'Try a different keyword.') }}{% endif %}
+  {% if products %}<h4 class="mb-3">Machines ({{ products|length }})</h4><div class="row g-4 mb-5">{% for p in products %}<div class="col-md-6 col-lg-3">{{ m.product_card(p) }}</div>{% endfor %}</div>{% endif %}
+  {% if services %}<h4 class="mb-3">Services</h4><div class="list-group mb-5">{% for s in services %}<a class="list-group-item list-group-item-action" href="{{ url_for('main.services') }}#{{ s.slug }}"><strong>{{ s.title }}</strong><br><span class="small text-muted">{{ s.short_description }}</span></a>{% endfor %}</div>{% endif %}
+</div></section>
+{% endblock %}

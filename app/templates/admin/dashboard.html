@@ -1,0 +1,31 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Dashboard{% endblock %}
+{% block admin_title %}Dashboard{% endblock %}
+{% block admin_content %}
+<div class="admin-welcome mb-4"><div><h2 class="h4 mb-1">Welcome back, {{ current_user.full_name.split()[0] }} <span class="wave">&#128075;</span></h2><p class="mb-0 text-white-50">Here is what is happening with Maa Balvi Packaging today.</p></div>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-warning btn-sm" href="{{ url_for('admin.product_new') }}"><i class="fa-solid fa-plus me-1"></i>Add product</a><a class="btn btn-outline-light btn-sm" href="{{ url_for('admin.enquiries') }}">View enquiries</a></div></div>
+<div class="row g-3 mb-4">
+  {% for label, val, icon, link, tone in [('Registered users', stats.users, 'fa-users', url_for('admin.users'), 'blue'), ('Total products', stats.products, 'fa-boxes-packing', url_for('admin.products'), 'navy'), ('Total enquiries', stats.enquiries, 'fa-clipboard-list', url_for('admin.enquiries'), 'sky'),
+    ('Pending enquiries', stats.pending, 'fa-hourglass-half', url_for('admin.enquiries', status='New'), 'amber'), ('Completed enquiries', stats.completed, 'fa-circle-check', url_for('admin.enquiries', status='Completed'), 'green'), ('Unread messages', stats.messages, 'fa-envelope', url_for('admin.messages', status='New'), 'red')] %}
+  <div class="col-6 col-md-4 col-xl-2 reveal"><a href="{{ link }}" class="stat-card tone-{{ tone }} text-decoration-none"><i class="fa-solid {{ icon }}"></i><div><div class="num" data-count="{{ val }}">{{ val }}</div><div class="small text-muted">{{ label }}</div></div></a></div>{% endfor %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="money-card"><i class="fa-solid fa-indian-rupee-sign"></i><div><div class="small text-white-50">Value of quotations sent / accepted</div><div class="fs-3 fw-bold">{{ stats.quoted_value|inr }}</div></div></div></div>
+  <div class="col-md-6"><div class="money-card alt"><i class="fa-solid fa-file-invoice-dollar"></i><div><div class="small text-white-50">Total quotations created</div><div class="fs-3 fw-bold">{{ stats.quotations }}</div></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-xl-6"><div class="card shadow-sm h-100"><div class="card-header bg-white"><strong>Monthly enquiries</strong></div><div class="card-body"><canvas id="enqChart" height="150"></canvas></div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="card shadow-sm h-100"><div class="card-header bg-white"><strong>Enquiry status</strong></div><div class="card-body"><canvas id="statusChart"></canvas></div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="card shadow-sm h-100"><div class="card-header bg-white"><strong>Products by category</strong></div><div class="card-body"><canvas id="catChart"></canvas></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-6"><div class="card shadow-sm h-100"><div class="card-header bg-white d-flex justify-content-between"><strong>Recent enquiries</strong><a class="small" href="{{ url_for('admin.enquiries') }}">View all</a></div>
+    <div class="table-responsive"><table class="table table-sm mb-0 align-middle"><tbody>{% for e in recent_enquiries %}<tr><td><a href="{{ url_for('admin.enquiry_detail', eid=e.id) }}">{{ e.enquiry_code }}</a><div class="small text-muted">{{ e.customer_name }}</div></td><td>{{ m.badge(e.status) }}</td><td class="small text-muted">{{ e.created_at|fmt_date }}</td></tr>{% else %}<tr><td class="text-muted">No enquiries yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="card shadow-sm h-100"><div class="card-header bg-white d-flex justify-content-between"><strong>Latest messages</strong><a class="small" href="{{ url_for('admin.messages') }}">All</a></div><ul class="list-group list-group-flush">{% for r in recent_messages %}<li class="list-group-item small"><a href="{{ url_for('admin.message_detail', mid=r.id) }}">{{ r.subject }}</a><div class="text-muted">{{ r.name }} &middot; {{ m.badge(r.status) }}</div></li>{% else %}<li class="list-group-item text-muted small">No messages yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-xl-3 col-md-6"><div class="card shadow-sm h-100"><div class="card-header bg-white"><strong>Recent registrations</strong></div><ul class="list-group list-group-flush">{% for u in recent_users %}<li class="list-group-item small">{{ u.full_name }}<div class="text-muted">{{ u.created_at|fmt_date }}</div></li>{% else %}<li class="list-group-item text-muted small">No customers yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-12"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Recent activity</strong></div><ul class="list-group list-group-flush">{% for l in logs %}<li class="list-group-item small d-flex justify-content-between"><span>{{ l.action }} <span class="text-muted">&middot; {{ l.full_name or 'guest' }}</span></span><span class="text-muted">{{ l.created_at|fmt_datetime }}</span></li>{% else %}<li class="list-group-item text-muted small">No activity yet.</li>{% endfor %}</ul></div></div>
+</div>
+<script type="application/json" id="chartData">{{ charts|tojson }}</script>
+{% endblock %}
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script><script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

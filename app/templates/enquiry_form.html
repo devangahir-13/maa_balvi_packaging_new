@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Request a Quotation{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Request a Quotation</h1><p>Tell us what you need and we will respond promptly.</p></div></section>
+<section class="section"><div class="container"><div class="row justify-content-center"><div class="col-lg-9">
+<form method="post" enctype="multipart/form-data" class="needs-validation card shadow-sm" novalidate><div class="card-body p-4">
+  {{ m.csrf() }}
+  {% if service %}<input type="hidden" name="service" value="{{ service.id }}"><div class="alert alert-info"><i class="fa-solid fa-screwdriver-wrench me-2"></i>Service enquiry: <strong>{{ service.title }}</strong></div>{% endif %}
+  <h5 class="mb-3">Your details</h5>
+  <div class="row"><div class="col-md-6">{{ m.field('customer_name', 'Customer name', form.customer_name, 'text', true, attrs='minlength="2" maxlength="120"') }}</div><div class="col-md-6">{{ m.field('company_name', 'Company name', form.company_name) }}</div></div>
+  <div class="row"><div class="col-md-6">{{ m.field('email', 'Email address', form.email, 'email', true) }}</div><div class="col-md-6">{{ m.field('phone', 'Mobile number', form.phone, 'tel', true, '+91 ...', attrs='pattern="[0-9+\\-\\s\\(\\)]{8,20}"') }}</div></div>
+  {{ m.field('address', 'Address', form.address) }}
+  <h5 class="mt-4 mb-3">Machine required</h5>
+  <div class="row"><div class="col-md-8 mb-3"><label class="form-label" for="extra_product">Selected machine</label>
+    <select class="form-select" id="extra_product" name="extra_product"><option value="">-- Select a machine (optional) --</option>{% for p in all_products %}<option value="{{ p.id }}" {{ 'selected' if (request.form.get('extra_product')|int(0) == p.id) or (preselect == p.id and request.method == 'GET') }}>{{ p.name }} ({{ p.product_code }})</option>{% endfor %}</select></div>
+    <div class="col-md-4 mb-3"><label class="form-label" for="extra_qty">Required quantity</label><input class="form-control" type="number" id="extra_qty" name="extra_qty" min="1" max="10000" value="{{ request.form.get('extra_qty', 1) }}"></div></div>
+  <div class="mb-3"><label class="form-label" for="budget_range">Budget range</label><select class="form-select" id="budget_range" name="budget_range"><option value="">-- Select --</option>{% for b in budget_ranges %}<option {{ 'selected' if form.budget_range == b }}>{{ b }}</option>{% endfor %}</select></div>
+  {{ m.field('message', 'Message / requirements', form.message, 'textarea', true, 'Product to be packed, pack size, target output per hour...', attrs='minlength="10" maxlength="4000"') }}
+  <div class="mb-4"><label class="form-label" for="attachment">Attachment (optional)</label><input class="form-control" type="file" id="attachment" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"><div class="form-text">PDF, JPG, PNG, DOCX or XLSX, up to 8 MB.</div></div>
+  <button class="btn btn-warning btn-lg fw-semibold" type="submit" data-loading><i class="fa-solid fa-paper-plane me-2"></i>Submit enquiry</button>
+</div></form></div></div></div></section>
+{% endblock %}

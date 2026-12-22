@@ -1,0 +1,15 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}{{ cfg.plural }}{% endblock %}
+{% block admin_title %}Manage {{ cfg.plural }}{% endblock %}
+{% block admin_content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+  {% if cfg.search %}<form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Search..."><button class="btn btn-outline-primary">Search</button></form>{% else %}<span></span>{% endif %}
+  <a class="btn btn-primary" href="{{ url_for('admin.crud_new', entity=entity) }}"><i class="fa-solid fa-plus me-1"></i>Add {{ cfg.singular|lower }}</a></div>
+<div class="card shadow-sm">{% if rows %}<div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr>{% for key, label in cfg.columns %}<th>{{ label }}</th>{% endfor %}<th class="text-end">Actions</th></tr></thead><tbody>
+  {% for r in rows %}<tr>{% for key, label in cfg.columns %}<td>{% if key == 'is_active' %}{% if r[key] %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-secondary">No</span>{% endif %}
+    {% elif key == 'published_on' %}{{ r[key]|fmt_date }}{% else %}{{ r[key] }}{% endif %}</td>{% endfor %}
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.crud_edit', entity=entity, rid=r.id) }}"><i class="fa-solid fa-pen"></i></a>
+      <form class="d-inline" method="post" action="{{ url_for('admin.crud_delete', entity=entity, rid=r.id) }}" data-confirm="Delete this {{ cfg.singular|lower }}?">{{ m.csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-footer bg-white">{{ m.pager(pg) }}</div>{% else %}<div class="card-body">{{ m.empty('fa-folder-open', 'Nothing here yet', 'Use the Add button to create the first entry.') }}</div>{% endif %}</div>
+{% endblock %}

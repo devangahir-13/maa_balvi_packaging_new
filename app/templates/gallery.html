@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Gallery{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Gallery</h1><p>Machines, factory, processes, videos and projects.</p></div></section>
+<section class="section"><div class="container">
+  <ul class="nav nav-pills justify-content-center gap-2 mb-4 flex-wrap">
+    <li class="nav-item"><a class="nav-link {{ 'active' if category == 'all' }}" href="{{ url_for('main.gallery') }}">All</a></li>
+    {% for key, label in categories %}<li class="nav-item"><a class="nav-link {{ 'active' if category == key }}" href="{{ url_for('main.gallery', category=key) }}">{{ label }}</a></li>{% endfor %}
+  </ul>
+  {% if items %}<div class="row g-4">{% for g in items %}<div class="col-sm-6 col-lg-4"><div class="gallery-card h-100">
+    {% if g.media_type == 'video' %}
+      {% set embed = g.video_url|video_embed %}
+      {% if embed %}<div class="ratio ratio-16x9"><iframe src="{{ embed }}" title="{{ g.title }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      {% else %}<div class="video-fallback"><i class="fa-solid fa-circle-play fa-3x"></i><a class="stretched-link" href="{{ g.video_url }}" target="_blank" rel="noopener noreferrer">Watch video</a></div>{% endif %}
+    {% else %}<a href="#" data-bs-toggle="modal" data-bs-target="#imgModal" data-src="{{ url_for('static', filename=g.image_path) }}" data-title="{{ g.title }}"><img class="w-100" src="{{ url_for('static', filename=g.image_path) }}" alt="{{ g.title }}" loading="lazy"></a>{% endif %}
+    <div class="p-3"><h6 class="mb-1">{{ g.title }}</h6><p class="small text-muted mb-0">{{ g.description }}</p></div></div></div>{% endfor %}</div>
+  {% else %}{{ m.empty('fa-images', 'Nothing here yet', 'No items have been added to this section.') }}{% endif %}
+</div></section>
+<div class="modal fade" id="imgModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h6 class="modal-title" id="imgTitle"></h6><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body p-0"><img id="imgFull" class="w-100" alt=""></div></div></div></div>
+{% endblock %}

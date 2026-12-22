@@ -1,0 +1,67 @@
+{# One header used on EVERY page: public site, customer dashboard and admin panel. #}
+{% import '_macros.html' as m %}
+<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header" id="siteHeader">
+<nav class="navbar navbar-expand-xl navbar-dark site-nav" aria-label="Main navigation">
+  <div class="container-fluid px-3 px-xl-4">
+    <a class="navbar-brand d-flex align-items-center gap-2 me-2" href="{{ url_for('main.home') }}">
+      <img class="brand-logo" src="{{ url_for('static', filename='images/logo-mbp.png') }}" height="38" alt="Maa Balvi Packaging logo">
+      <span class="brand-text">{{ site.get('company_name', 'Maa Balvi Packaging')|upper }}</span>
+    </a>
+    <a class="btn btn-warning btn-sm fw-semibold ms-auto me-2 d-xl-none" href="{{ url_for('enquiries.new_enquiry') }}">Get a Quote</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainNav" aria-controls="mainNav" aria-label="Open menu"><span class="navbar-toggler-icon"></span></button>
+
+    <div class="offcanvas offcanvas-end offcanvas-xl" tabindex="-1" id="mainNav" aria-labelledby="mainNavLabel">
+      <div class="offcanvas-header">
+        <span class="offcanvas-title d-flex align-items-center gap-2" id="mainNavLabel"><img class="brand-logo" src="{{ url_for('static', filename='images/logo-mbp.png') }}" height="32" alt="">Menu</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#mainNav" aria-label="Close menu"></button>
+      </div>
+      <div class="offcanvas-body align-items-xl-center">
+        <ul class="navbar-nav mx-xl-auto mb-3 mb-xl-0">
+          <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.home' }}" href="{{ url_for('main.home') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.about' }}" href="{{ url_for('main.about') }}">About Us</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {{ 'active' if request.blueprint == 'products' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Products</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item fw-semibold" href="{{ url_for('products.listing') }}">All Machines</a></li>
+              <li><hr class="dropdown-divider"></li>
+              {% for c in nav_categories %}<li><a class="dropdown-item" href="{{ url_for('products.listing', category=c.slug) }}">{{ c.name }}</a></li>{% endfor %}
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ('main.services', 'main.industries') }}" href="{{ url_for('main.services') }}">Services</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.gallery' }}" href="{{ url_for('main.gallery') }}">Gallery</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'contact.contact' }}" href="{{ url_for('contact.contact') }}">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-actions d-flex flex-column flex-xl-row gap-2 align-items-stretch align-items-xl-center">
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-light w-100" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i><span class="d-xl-none ms-2">Search</span></button>
+            <div class="dropdown-menu dropdown-menu-xl-end p-3 search-menu">
+              <form action="{{ url_for('main.search') }}" method="get" role="search" class="d-flex gap-2">
+                <input class="form-control form-control-sm" type="search" name="q" placeholder="Search machines, services..." aria-label="Search" minlength="2" required>
+                <button class="btn btn-primary btn-sm" type="submit">Go</button>
+              </form>
+            </div>
+          </div>
+          {% if current_user %}
+          <div class="dropdown">
+            <a class="btn btn-sm btn-outline-light dropdown-toggle w-100" href="#" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user me-1"></i>{{ current_user.full_name.split()[0] }}{% if unread_count %} <span class="badge bg-warning text-dark">{{ unread_count }}</span>{% endif %}</a>
+            <ul class="dropdown-menu dropdown-menu-xl-end">
+              {% if current_user.role == 'admin' %}<li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge me-2"></i>Admin Panel</a></li>
+              {% else %}<li><a class="dropdown-item" href="{{ url_for('dashboard.index') }}"><i class="fa-solid fa-gauge me-2"></i>My Dashboard</a></li>{% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fa-solid fa-user-gear me-2"></i>Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><form method="post" action="{{ url_for('auth.logout') }}">{{ m.csrf() }}<button class="dropdown-item" type="submit"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button></form></li>
+            </ul>
+          </div>
+          {% else %}
+          <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.login') }}">Login</a>
+          <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.register') }}">Register</a>
+          {% endif %}
+          <a class="btn btn-sm btn-warning fw-semibold btn-shine" href="{{ url_for('enquiries.new_enquiry') }}">Get a Quote</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+</header>

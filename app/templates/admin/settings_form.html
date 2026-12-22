@@ -1,0 +1,9 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}{{ title }}{% endblock %}
+{% block admin_title %}{{ title }}{% endblock %}
+{% block admin_content %}
+<div class="card shadow-sm" style="max-width:900px"><div class="card-body p-4"><form method="post" class="needs-validation" novalidate>{{ m.csrf() }}
+  {% for r in rows %}{{ m.field('s_%d'|format(r.id), r.label, r.setting_value, 'textarea' if r.input_type == 'textarea' else 'text', false) }}{% endfor %}
+  <button class="btn btn-primary" type="submit" data-loading>Save changes</button></form></div></div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}{{ 'Edit' if pid else 'Add' }} product{% endblock %}
+{% block admin_title %}{{ 'Edit product' if pid else 'Add product' }}{% endblock %}
+{% block admin_content %}
+<form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>{{ m.csrf() }}
+<div class="row g-4"><div class="col-xl-8">
+  <div class="card shadow-sm mb-4"><div class="card-body p-4"><h6 class="mb-3">Basic information</h6>
+    <div class="row"><div class="col-md-8">{{ m.field('name', 'Product name', product.name, 'text', true, attrs='minlength="3" maxlength="160"') }}</div><div class="col-md-4">{{ m.field('product_code', 'Product code', product.product_code, 'text', true, attrs='minlength="3" maxlength="40"') }}</div></div>
+    <div class="row"><div class="col-md-6"><label class="form-label" for="category_id">Category <span class="text-danger">*</span></label><select class="form-select mb-3" name="category_id" id="category_id" required><option value="">Choose...</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id == product.category_id }}>{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-6">{{ m.field('price', 'Price (INR, leave empty for "Request quote")', product.price, 'number', false, attrs='min="0" step="0.01"') }}</div></div>
+    {{ m.field('short_description', 'Short description', product.short_description, 'text', false, attrs='maxlength="300"') }}
+    {{ m.field('description', 'Detailed description', product.description, 'textarea', false, attrs='maxlength="6000"') }}</div></div>
+  <div class="card shadow-sm mb-4"><div class="card-body p-4"><h6 class="mb-3">Technical specifications</h6>
+    <div class="row"><div class="col-md-6">{{ m.field('capacity', 'Machine capacity', product.capacity) }}</div><div class="col-md-6">{{ m.field('operating_speed', 'Operating speed', product.operating_speed) }}</div>
+    <div class="col-md-6">{{ m.field('power_consumption', 'Power consumption', product.power_consumption) }}</div><div class="col-md-6">{{ m.field('dimensions', 'Dimensions', product.dimensions) }}</div>
+    <div class="col-md-6">{{ m.field('weight', 'Weight', product.weight) }}</div><div class="col-md-6">{{ m.field('material', 'Material', product.material) }}</div></div>
+    {{ m.field('specs', 'Additional specifications (one per line as "Name: Value")', specs_text, 'textarea', false) }}</div></div>
+</div><div class="col-xl-4">
+  <div class="card shadow-sm mb-4"><div class="card-body p-4"><h6 class="mb-3">Publishing</h6>
+    <label class="form-label" for="availability">Availability</label><select class="form-select mb-3" name="availability" id="availability">{% for a in availability %}<option {{ 'selected' if a == product.availability }}>{{ a }}</option>{% endfor %}</select>
+    <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="is_active" id="is_active" {{ 'checked' if product.is_active }}><label class="form-check-label" for="is_active">Visible on website</label></div>
+    <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="is_featured" id="is_featured" {{ 'checked' if product.is_featured }}><label class="form-check-label" for="is_featured">Featured on home page</label></div>
+    <button class="btn btn-primary w-100 mb-2" type="submit" data-loading>Save product</button><a class="btn btn-light w-100" href="{{ url_for('admin.products') }}">Back to list</a></div></div>
+  <div class="card shadow-sm"><div class="card-body p-4"><h6 class="mb-3">Images</h6>
+    <input class="form-control mb-2" type="file" name="images" accept=".png,.jpg,.jpeg,.webp,.gif" multiple data-preview="#imgPreview"><div class="form-text mb-2">PNG, JPG, WEBP or GIF. The first image becomes primary.</div><div id="imgPreview" class="d-flex gap-2 flex-wrap"></div>
+    {% for im in images %}<div class="img-row"><img src="{{ m.img(im.image_path) }}" alt="" width="70" class="rounded"><div class="flex-grow-1 small">{% if im.is_primary %}<span class="badge text-bg-primary">Primary</span>{% endif %}</div>
+      {% if not im.is_primary %}<button class="btn btn-sm btn-outline-primary" form="primary{{ im.id }}" type="submit" title="Make primary"><i class="fa-solid fa-star"></i></button>{% endif %}
+      <button class="btn btn-sm btn-outline-danger" form="del{{ im.id }}" type="submit" title="Delete image"><i class="fa-solid fa-trash"></i></button></div>{% endfor %}</div></div>
+</div></div></form>
+{% for im in images %}
+<form id="primary{{ im.id }}" method="post" action="{{ url_for('admin.product_image_primary', pid=pid, img_id=im.id) }}">{{ m.csrf() }}</form>
+<form id="del{{ im.id }}" method="post" action="{{ url_for('admin.product_image_delete', pid=pid, img_id=im.id) }}" data-confirm="Delete this image?">{{ m.csrf() }}</form>{% endfor %}
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

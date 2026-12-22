@@ -1,0 +1,12 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Message{% endblock %}
+{% block admin_title %}Message from {{ msg.name }}{% endblock %}
+{% block admin_content %}
+<div class="row g-4"><div class="col-lg-8"><div class="card shadow-sm mb-4"><div class="card-body"><div class="d-flex justify-content-between"><h5>{{ msg.subject }}</h5>{{ m.badge(msg.status) }}</div>
+  <div class="small text-muted mb-3">{{ msg.name }} &lt;{{ msg.email }}&gt; {{ msg.phone or '' }} &middot; {{ msg.created_at|fmt_datetime }}</div>{{ msg.message|nl2br }}</div></div>
+  {% if msg.admin_reply %}<div class="card shadow-sm mb-4 border-success"><div class="card-body"><div class="small text-muted">Your reply &middot; {{ msg.replied_at|fmt_datetime }}</div>{{ msg.admin_reply|nl2br }}</div></div>{% endif %}
+  <form method="post" action="{{ url_for('admin.message_reply', mid=msg.id) }}" class="card shadow-sm"><div class="card-body">{{ m.csrf() }}<h6>Reply by email</h6><textarea class="form-control mb-2" name="body" rows="5" required minlength="5"></textarea><button class="btn btn-primary" data-loading><i class="fa-solid fa-paper-plane me-1"></i>Send reply</button></div></form></div>
+  <div class="col-lg-4"><div class="card shadow-sm"><div class="card-body"><h6>Manage</h6><form method="post" action="{{ url_for('admin.message_status', mid=msg.id) }}" class="d-flex gap-2 mb-3">{{ m.csrf() }}<select class="form-select" name="status">{% for s in statuses %}<option {{ 'selected' if s == msg.status }}>{{ s }}</option>{% endfor %}</select><button class="btn btn-outline-primary">Set</button></form>
+    <form method="post" action="{{ url_for('admin.message_delete', mid=msg.id) }}" data-confirm="Delete this message permanently?">{{ m.csrf() }}<button class="btn btn-outline-danger w-100"><i class="fa-solid fa-trash me-1"></i>Delete message</button></form><a class="btn btn-light w-100 mt-2" href="{{ url_for('admin.messages') }}">Back</a></div></div></div></div>
+{% endblock %}

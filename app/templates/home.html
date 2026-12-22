@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Packaging Machinery Manufacturer{% endblock %}
+{% block content %}
+{# ===== Hero: auto-rotating image slider (changes every 4.5 s; swipe / arrows / dots also work) ===== #}
+{% set machine_slides = featured[:4] %}
+<section class="hero-slider" aria-label="Featured highlights">
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4500" data-bs-pause="false" data-bs-touch="true">
+    <div class="carousel-indicators">
+      {% for i in range(1 + machine_slides|length) %}<button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ i }}" class="{{ 'active' if i == 0 }}" {% if i == 0 %}aria-current="true"{% endif %} aria-label="Slide {{ i + 1 }}"></button>{% endfor %}
+    </div>
+    <div class="carousel-inner">
+      <div class="carousel-item active hero-slide s0">
+        <div class="container-xl"><div class="row align-items-center g-4">
+          <div class="col-lg-6 text-white hero-copy">
+            <span class="hero-kicker hero-anim a1">Packaging machinery manufacturer</span>
+            <h1 class="display-5 fw-bold my-3 hero-anim a2">{{ site.get('hero_title', 'Advanced Packaging Machinery Solutions') }}</h1>
+            <p class="lead text-white-50 mb-4 hero-anim a3">{{ site.get('hero_text', '') }}</p>
+            <div class="d-flex flex-wrap gap-3 hero-anim a4">
+              <a class="btn btn-warning btn-lg fw-semibold btn-shine" href="{{ url_for('products.listing') }}"><i class="fa-solid fa-boxes-packing me-2"></i>Explore Products</a>
+              <a class="btn btn-outline-light btn-lg" href="{{ url_for('enquiries.new_enquiry') }}">Request a Quote</a>
+            </div>
+          </div>
+          <div class="col-lg-6 text-center hero-media"><img class="img-fluid hero-img hero-photo" src="{{ url_for('static', filename='images/photos/shop-floor.webp') }}" alt="Packaging machines being built in our workshop"></div>
+        </div></div>
+        <div class="hero-progress"><span></span></div>
+      </div>
+      {% for p in machine_slides %}
+      <div class="carousel-item hero-slide s{{ loop.index }}">
+        <div class="container-xl"><div class="row align-items-center g-4">
+          <div class="col-lg-6 text-white hero-copy">
+            <span class="hero-kicker hero-anim a1">{{ p.category_name }}</span>
+            <h2 class="display-5 fw-bold my-3 hero-anim a2">{{ p.name }}</h2>
+            <p class="lead text-white-50 mb-3 hero-anim a3">{{ p.short_description }}</p>
+            <div class="hero-specs hero-anim a3">{% if p.capacity %}<span><i class="fa-solid fa-gauge-high me-1"></i>{{ p.capacity }}</span>{% endif %}{% if p.power_consumption %}<span><i class="fa-solid fa-bolt me-1"></i>{{ p.power_consumption }}</span>{% endif %}</div>
+            <div class="d-flex flex-wrap gap-3 mt-4 hero-anim a4">
+              <a class="btn btn-warning btn-lg fw-semibold btn-shine" href="{{ url_for('products.details', slug=p.slug) }}">View machine</a>
+              <a class="btn btn-outline-light btn-lg" href="{{ url_for('enquiries.new_enquiry', product=p.id) }}">Get a quote</a>
+            </div>
+          </div>
+          <div class="col-lg-6 text-center hero-media"><img class="img-fluid hero-img" src="{{ m.img(p.image) }}" alt="{{ p.name }}"></div>
+        </div></div>
+        <div class="hero-progress"><span></span></div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+  </div>
+  <span class="hero-orb o1"></span><span class="hero-orb o2"></span><span class="hero-orb o3"></span>
+</section>
+
+<section class="stats-strip"><div class="container"><div class="row g-3 text-center">
+  {% for line in (site.get('stats', '')).splitlines() if line.strip() %}{% set p = line.split('|') %}
+  <div class="col-6 col-md-3 reveal"><i class="fa-solid {{ p[2] if p|length > 2 else 'fa-star' }} fa-lg mb-2"></i><div class="stat-num" data-count="{{ p[0] }}">{{ p[0] }}</div><div class="small text-white-50">{{ p[1] }}</div></div>
+  {% endfor %}
+</div></div></section>
+
+{% if clients %}<section class="marquee-band" aria-label="Our customers"><div class="marquee-label">Trusted by</div><div class="marquee"><div class="marquee-track">
+  {% for round in range(2) %}{% for c in clients %}<span class="marquee-item"><i class="fa-solid fa-building me-2"></i>{{ c }}</span>{% endfor %}{% for i in industries %}<span class="marquee-item alt"><i class="fa-solid {{ i.icon or 'fa-industry' }} me-2"></i>{{ i.name }}</span>{% endfor %}{% endfor %}
+</div></div></section>{% endif %}
+
+<section class="section"><div class="container"><div class="row align-items-center g-5">
+  <div class="col-lg-6 reveal from-left"><div class="img-frame"><img class="img-fluid rounded-4 shadow about-photo" src="{{ url_for('static', filename='images/photos/shop-front.webp') }}" alt="Maa Balvi Packaging office and shop front, Rajkot" loading="lazy"><div class="exp-badge"><strong>15+</strong><span>Years of trust</span></div></div></div>
+  <div class="col-lg-6 reveal from-right"><span class="section-kicker">About us</span><h2 class="section-title">Engineering packaging machines you can rely on</h2>
+    <p class="text-muted">{{ site.get('about_intro', '') }}</p>
+    <div class="row g-2 mb-4 small fw-semibold"><div class="col-6"><i class="fa-solid fa-circle-check text-primary me-2"></i>SS 304 / 316 contact parts</div><div class="col-6"><i class="fa-solid fa-circle-check text-primary me-2"></i>PLC &amp; touch-screen control</div><div class="col-6"><i class="fa-solid fa-circle-check text-primary me-2"></i>Trial run before dispatch</div><div class="col-6"><i class="fa-solid fa-circle-check text-primary me-2"></i>12-month warranty</div></div>
+    <a class="btn btn-primary btn-shine" href="{{ url_for('main.about') }}">Learn more about us</a></div>
+</div></div></section>
+
+{% if categories %}<section class="section bg-soft"><div class="container">
+  <div class="text-center mb-5"><span class="section-kicker">Machine range</span><h2 class="section-title">Browse by machine category</h2></div>
+  <div class="row g-4">{% for c in categories %}<div class="col-6 col-md-4 col-xl-3 reveal"><a class="category-card" href="{{ url_for('products.listing', category=c.slug) }}">
+    <span class="cat-icon"><i class="fa-solid {{ c.icon or 'fa-box' }}"></i></span><h6>{{ c.name }}</h6><span class="cat-count">{{ c.product_count }} machine{{ '' if c.product_count == 1 else 's' }}</span><i class="fa-solid fa-arrow-right cat-arrow"></i></a></div>{% endfor %}</div>
+</div></section>{% endif %}
+
+<section class="section"><div class="container">
+  <div class="text-center mb-5"><span class="section-kicker">Why choose us</span><h2 class="section-title">Built for performance and trust</h2></div>
+  <div class="row g-4">{% for line in site.get('why_choose', '').splitlines() if line.strip() %}{% set p = line.split('|') %}
+    <div class="col-md-6 col-lg-3 reveal"><div class="feature-card h-100"><div class="icon-circle"><i class="fa-solid {{ p[2] if p|length > 2 else 'fa-check' }}"></i></div><h5>{{ p[0] }}</h5><p class="text-muted mb-0">{{ p[1] if p|length > 1 }}</p></div></div>{% endfor %}</div>
+</div></section>
+
+<section class="section bg-soft"><div class="container">
+  <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2"><div><span class="section-kicker">Featured machines</span><h2 class="section-title mb-0">Popular packaging machines</h2></div><a class="btn btn-outline-primary" href="{{ url_for('products.listing') }}">View all machines</a></div>
+  {% if featured %}<div class="row g-4">{% for p in featured %}<div class="col-md-6 col-lg-4 reveal">{{ m.product_card(p) }}</div>{% endfor %}</div>
+  {% else %}{{ m.empty('fa-box-open', 'No featured machines yet', 'Please check back soon.') }}{% endif %}
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="text-center mb-5"><span class="section-kicker">Our services</span><h2 class="section-title">Support at every stage</h2></div>
+  <div class="row g-4">{% for s in services %}
+    <div class="col-sm-6 col-lg-3 reveal"><a class="service-tile d-block h-100" href="{{ url_for('main.services') }}#{{ s.slug }}"><i class="fa-solid {{ s.icon or 'fa-gear' }}"></i><h6>{{ s.title }}</h6><p class="small text-muted mb-0">{{ s.short_description }}</p></a></div>{% endfor %}</div>
+</div></section>
+
+<section class="section process-section"><div class="container">
+  <div class="text-center mb-5"><span class="section-kicker text-warning">How we work</span><h2 class="section-title text-white">From enquiry to after-sales support</h2></div>
+  <div class="row g-4 process-row">{% for st in steps %}<div class="col-md-6 col-xl-4 reveal"><div class="process-step"><span class="step-no">{{ loop.index }}</span><i class="fa-solid {{ st[2] or 'fa-gear' }}"></i><h5>{{ st[0] }}</h5><p class="mb-0">{{ st[1] }}</p></div></div>{% endfor %}</div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="text-center mb-5"><span class="section-kicker">Industries we serve</span><h2 class="section-title">Solutions across sectors</h2></div>
+  <div class="row g-4">{% for i in industries %}<div class="col-6 col-md-4 col-xl-3 reveal"><a class="industry-card" href="{{ url_for('main.industries') }}"><i class="fa-solid {{ i.icon or 'fa-industry' }}"></i><h6>{{ i.name }}</h6><p>{{ i.description }}</p></a></div>{% endfor %}</div>
+</div></section>
+
+<section class="section bg-soft"><div class="container">
+  <div class="text-center mb-5"><span class="section-kicker">Testimonials</span><h2 class="section-title">What our customers say</h2></div>
+  {% if testimonials %}<div id="testiCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="false"><div class="carousel-inner">
+    {% for t in testimonials %}<div class="carousel-item {{ 'active' if loop.first }}"><div class="testimonial big mx-auto"><i class="fa-solid fa-quote-left quote-mark"></i><div class="mb-2">{{ m.stars(t.rating) }}</div><p>&ldquo;{{ t.message }}&rdquo;</p><div class="fw-semibold">{{ t.customer_name }}</div><div class="small text-muted">{{ t.designation }}{% if t.company %}, {{ t.company }}{% endif %}</div></div></div>{% endfor %}
+  </div><div class="carousel-indicators testi-dots">{% for t in testimonials %}<button type="button" data-bs-target="#testiCarousel" data-bs-slide-to="{{ loop.index0 }}" class="{{ 'active' if loop.first }}" aria-label="Testimonial {{ loop.index }}"></button>{% endfor %}</div></div>
+  {% else %}{{ m.empty('fa-comments', 'No testimonials yet', '') }}{% endif %}
+</div></section>
+
+<section class="section"><div class="container"><div class="row g-5">
+  <div class="col-lg-7"><span class="section-kicker">Latest updates</span><h2 class="section-title">News &amp; announcements</h2>
+    {% for a in announcements %}<div class="announce reveal"><div class="date">{{ a.published_on|fmt_date('%d %b %Y') }}</div><h6 class="mb-1">{{ a.title }}</h6><p class="text-muted mb-0 small">{{ a.body }}</p></div>
+    {% else %}<p class="text-muted">No announcements at the moment.</p>{% endfor %}</div>
+  <div class="col-lg-5"><div class="cta-card"><h3>Need a packaging solution?</h3><p class="text-white-50">Tell us about your product and target output. We will recommend the right machine and send a detailed quotation.</p>
+    <a class="btn btn-warning fw-semibold me-2 btn-shine" href="{{ url_for('enquiries.new_enquiry') }}">Request a Quote</a><a class="btn btn-outline-light" href="{{ url_for('contact.contact') }}">Contact us</a></div></div>
+</div></div></section>
+{% endblock %}

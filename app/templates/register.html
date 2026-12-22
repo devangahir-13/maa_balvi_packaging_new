@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="container"><div class="row justify-content-center"><div class="col-md-9 col-lg-6">
+  <div class="card auth-card shadow"><div class="card-body p-4 p-md-5">
+    <h1 class="h3 mb-1">Create your account</h1><p class="text-muted mb-4">Track your enquiries and quotations.</p>
+    <form method="post" class="needs-validation" novalidate data-match="password,confirm_password">
+      {{ m.csrf() }}
+      <div class="row"><div class="col-md-6">{{ m.field('full_name', 'Full name', form.full_name, 'text', true, attrs='minlength="2" maxlength="120"') }}</div>
+      <div class="col-md-6">{{ m.field('phone', 'Phone (optional)', form.phone, 'tel', false, '+91 ...', attrs='pattern="[0-9+\\-\\s\\(\\)]{8,20}"') }}</div></div>
+      {{ m.field('email', 'Email address', form.email, 'email', true, attrs='maxlength="190"') }}
+      {{ m.field('company', 'Company (optional)', form.company, 'text', false) }}
+      <div class="row"><div class="col-md-6">{{ m.field('password', 'Password', '', 'password', true, help='8+ characters with upper, lower case and a digit.', attrs='minlength="8" autocomplete="new-password"') }}</div>
+      <div class="col-md-6">{{ m.field('confirm_password', 'Confirm password', '', 'password', true, attrs='minlength="8" autocomplete="new-password"') }}</div></div>
+      <button class="btn btn-primary w-100" type="submit" data-loading>Register</button>
+    </form>
+    <p class="text-center mt-4 mb-0 small">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div></div>
+</div></div></div></section>
+{% endblock %}

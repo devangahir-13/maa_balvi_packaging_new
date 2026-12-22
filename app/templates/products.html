@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Packaging Machines{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Packaging Machinery Catalogue</h1><p>Explore our full range of packaging machines.</p></div></section>
+<section class="section pt-4"><div class="container">
+  {% if active_category or q %}<div class="alert alert-info d-flex justify-content-between align-items-center py-2">
+    <span><i class="fa-solid fa-layer-group me-2"></i>Showing {% if active_category %}<strong>{{ active_category.name }}</strong>{% else %}results for &ldquo;{{ q }}&rdquo;{% endif %}</span>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('products.listing') }}">Show all machines</a></div>{% endif %}
+  <div class="d-flex justify-content-between align-items-center mb-3"><span class="text-muted">{{ pg.total }} machine{{ '' if pg.total == 1 else 's' }}</span></div>
+  {% if items %}<div class="row g-4">{% for p in items %}<div class="col-sm-6 col-lg-4 col-xxl-3 reveal">{{ m.product_card(p) }}</div>{% endfor %}</div>
+  <div class="mt-5">{{ m.pager(pg) }}</div>
+  {% else %}{{ m.empty('fa-box-open', 'No machines found', 'Please check back soon.') }}{% endif %}
+</div></section>
+{% endblock %}

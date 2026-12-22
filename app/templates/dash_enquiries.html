@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}My Enquiries{% endblock %}
+{% block dash_title %}My Enquiries{% endblock %}
+{% block dash_content %}
+<div class="card shadow-sm">{% if rows %}<div class="table-responsive"><table class="table mb-0 align-middle"><thead class="table-light"><tr><th>Enquiry ID</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for e in rows %}<tr><td>{{ e.enquiry_code }}</td><td>{{ e.created_at|fmt_date }}</td><td>{{ m.badge(e.status) }}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('dashboard.enquiry_detail', eid=e.id) }}">View</a></td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-footer bg-white">{{ m.pager(pg) }}</div>
+  {% else %}<div class="card-body">{{ m.empty('fa-clipboard-list', 'No enquiries yet', 'Enquiries you submit while logged in appear here.') }}<div class="text-center"><a class="btn btn-warning" href="{{ url_for('enquiries.new_enquiry') }}">Request a quote</a></div></div>{% endif %}</div>
+{% endblock %}

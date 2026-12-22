@@ -1,0 +1,60 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro img(path) %}{{ url_for('static', filename=path) if path else url_for('static', filename='images/products/placeholder.svg') }}{% endmacro %}
+
+{% macro badge(status) %}<span class="badge text-bg-{{ status|status_class }}">{{ status }}</span>{% endmacro %}
+
+{% macro stars(n) %}{% for i in range(1, 6) %}<i class="fa-solid fa-star {{ 'text-warning' if i <= (n or 0) else 'text-black-50 opacity-25' }}"></i>{% endfor %}{% endmacro %}
+
+{% macro pager(pg) %}
+{% if pg.pages > 1 %}
+{% set args = request.args.to_dict() %}
+<nav aria-label="Pagination"><ul class="pagination justify-content-center flex-wrap mb-0">
+  {% set _ = args.update({'page': pg.page - 1}) %}
+  <li class="page-item {{ '' if pg.has_prev else 'disabled' }}"><a class="page-link" href="{{ request.path }}?{{ args|urlencode }}">&laquo;</a></li>
+  {% for n in range(1, pg.pages + 1) %}
+    {% if n == 1 or n == pg.pages or (n - pg.page)|abs <= 2 %}
+      {% set _ = args.update({'page': n}) %}
+      <li class="page-item {{ 'active' if n == pg.page else '' }}"><a class="page-link" href="{{ request.path }}?{{ args|urlencode }}">{{ n }}</a></li>
+    {% elif (n - pg.page)|abs == 3 %}<li class="page-item disabled"><span class="page-link">&hellip;</span></li>{% endif %}
+  {% endfor %}
+  {% set _ = args.update({'page': pg.page + 1}) %}
+  <li class="page-item {{ '' if pg.has_next else 'disabled' }}"><a class="page-link" href="{{ request.path }}?{{ args|urlencode }}">&raquo;</a></li>
+</ul></nav>
+{% endif %}
+{% endmacro %}
+
+{% macro empty(icon, title, text) %}
+<div class="empty-state text-center py-5"><i class="fa-solid {{ icon }} fa-3x mb-3"></i><h5>{{ title }}</h5><p class="text-muted mb-0">{{ text }}</p></div>
+{% endmacro %}
+
+{% macro field(name, label, value='', type='text', required=False, placeholder='', help='', attrs='') %}
+<div class="mb-3">
+  <label for="f_{{ name }}" class="form-label">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+  {% if type == 'textarea' %}
+  <textarea class="form-control" id="f_{{ name }}" name="{{ name }}" rows="4" placeholder="{{ placeholder }}" {{ 'required' if required }} {{ attrs|safe }}>{{ value or '' }}</textarea>
+  {% else %}
+  <input class="form-control" id="f_{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}" placeholder="{{ placeholder }}" {{ 'required' if required }} {{ attrs|safe }}>
+  {% endif %}
+  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+  <div class="invalid-feedback">Please check this field.</div>
+</div>
+{% endmacro %}
+
+{% macro product_card(p) %}
+<div class="card product-card h-100 tilt">
+  <a href="{{ url_for('products.details', slug=p.slug) }}" class="product-img-wrap"><img src="{{ img(p.image) }}" alt="{{ p.name }}" loading="lazy" class="card-img-top"><span class="product-tag">{{ p.category_name }}</span></a>
+  <div class="card-body d-flex flex-column">
+    <h5 class="card-title"><a href="{{ url_for('products.details', slug=p.slug) }}" class="text-decoration-none text-reset">{{ p.name }}</a></h5>
+    <p class="card-text text-muted small flex-grow-1">{{ p.short_description }}</p>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="fw-bold text-navy">{% if p.price %}{{ p.price|inr }}{% else %}Request Quote{% endif %}</span>
+      <span class="badge {{ 'text-bg-success' if p.availability == 'In Stock' else ('text-bg-warning' if p.availability == 'Made to Order' else 'text-bg-secondary') }}">{{ p.availability }}</span>
+    </div>
+    <div class="d-grid gap-2 d-sm-flex">
+      <a class="btn btn-outline-primary btn-sm flex-fill" href="{{ url_for('products.details', slug=p.slug) }}">Details</a>
+      <a class="btn btn-primary btn-sm flex-fill btn-shine" href="{{ url_for('enquiries.new_enquiry', product=p.id) }}"><i class="fa-solid fa-file-invoice me-1"></i>Get quote</a>
+    </div>
+  </div>
+</div>
+{% endmacro %}

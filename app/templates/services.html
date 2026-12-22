@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Our Services</h1><p>Installation, maintenance, spares, training and more.</p></div></section>
+<section class="section"><div class="container"><div class="row g-4">
+  {% for s in services %}<div class="col-md-6 col-lg-4" id="{{ s.slug }}"><div class="feature-card h-100 d-flex flex-column"><div class="icon-circle"><i class="fa-solid {{ s.icon or 'fa-gear' }}"></i></div>
+    <h5>{{ s.title }}</h5><p class="text-muted flex-grow-1">{{ s.description or s.short_description }}</p><a class="btn btn-outline-primary btn-sm align-self-start" href="{{ url_for('enquiries.new_enquiry', service=s.id) }}">Enquire about this service</a></div></div>
+  {% else %}<div class="col-12">{{ m.empty('fa-screwdriver-wrench', 'No services listed', '') }}</div>{% endfor %}
+</div>
+<div class="text-center mt-5"><a class="btn btn-link" href="{{ url_for('main.industries') }}">See the industries we serve &rarr;</a></div></div></section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends layout %}
+{% import '_macros.html' as m %}
+{% block title %}Profile{% endblock %}
+{% block dash_title %}Account Settings{% endblock %}
+{% block admin_title %}Admin Profile{% endblock %}
+{% set body %}
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h2 class="h5 mb-3">Profile information</h2>
+  <form method="post" class="needs-validation" novalidate>{{ m.csrf() }}
+    <div class="row"><div class="col-md-6">{{ m.field('full_name', 'Full name', current_user.full_name, 'text', true, attrs='minlength="2" maxlength="120"') }}</div>
+    <div class="col-md-6"><div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="{{ current_user.email }}" disabled><div class="form-text">Email cannot be changed.</div></div></div></div>
+    <div class="row"><div class="col-md-6">{{ m.field('phone', 'Phone', current_user.phone, 'tel') }}</div><div class="col-md-6">{{ m.field('company', 'Company', current_user.company) }}</div></div>
+    {{ m.field('address', 'Address', current_user.address) }}
+    <button class="btn btn-primary" type="submit" data-loading>Save changes</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('auth.change_password') }}">Change password</a>
+  </form>
+</div></div>
+{% endset %}
+{% block dash_content %}{{ body }}{% endblock %}
+{% block admin_content %}{{ body }}{% endblock %}

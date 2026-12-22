@@ -1,0 +1,19 @@
+{% extends 'admin/base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Quotation{% endblock %}
+{% block admin_title %}{{ 'Edit quotation ' ~ q.quotation_number if q else 'New quotation for ' ~ enq.enquiry_code }}{% endblock %}
+{% block admin_content %}
+<form method="post" class="needs-validation" novalidate id="quoteForm">{{ m.csrf() }}{% if not q %}<input type="hidden" name="enquiry_id" value="{{ enq.id }}">{% endif %}
+<div class="card shadow-sm mb-4"><div class="card-body"><div class="small text-muted mb-3">Customer: <strong>{{ enq.customer_name }}</strong> ({{ enq.email }})</div>
+  <div class="table-responsive"><table class="table align-middle" id="itemsTable"><thead><tr><th>Description</th><th style="width:100px">Qty</th><th style="width:160px">Unit price (&#8377;)</th><th style="width:150px" class="text-end">Amount</th><th></th></tr></thead><tbody>
+    {% for it in items %}<tr class="item-row"><td><input type="hidden" name="pid" value="{{ it.product_id or '' }}"><input class="form-control" name="desc" value="{{ it.description }}" required maxlength="300"></td><td><input class="form-control qty" type="number" name="qty" min="1" value="{{ it.quantity }}" required></td>
+      <td><input class="form-control price" type="number" name="price" min="0" step="0.01" value="{{ it.unit_price }}" required></td><td class="text-end line-total">0</td><td><button class="btn btn-sm btn-outline-danger remove-row" type="button"><i class="fa-solid fa-xmark"></i></button></td></tr>{% endfor %}</tbody></table></div>
+  <button class="btn btn-sm btn-outline-primary" type="button" id="addRow"><i class="fa-solid fa-plus me-1"></i>Add line</button></div></div>
+<div class="row g-4"><div class="col-lg-7"><div class="card shadow-sm"><div class="card-body"><div class="row"><div class="col-md-4">{{ m.field('tax_percent', 'GST / Tax %', defaults.tax, 'number', true, attrs='min="0" max="50" step="0.01"') }}</div>
+  <div class="col-md-4">{{ m.field('discount', 'Discount (₹)', defaults.discount, 'number', false, attrs='min="0" step="0.01"') }}</div><div class="col-md-4">{{ m.field('valid_days', 'Valid for (days)', defaults.valid_days, 'number', true, attrs='min="1" max="365"') }}</div></div>
+  {{ m.field('terms', 'Terms & conditions', defaults.terms, 'textarea') }}{{ m.field('notes', 'Notes to customer', defaults.notes, 'textarea') }}</div></div></div>
+  <div class="col-lg-5"><div class="card shadow-sm"><div class="card-body"><h6>Totals (preview)</h6><table class="table table-sm mb-0"><tr><td>Subtotal</td><td class="text-end" id="tSub">0</td></tr><tr><td>Discount</td><td class="text-end" id="tDis">0</td></tr><tr><td>Tax</td><td class="text-end" id="tTax">0</td></tr><tr class="fw-bold"><td>Total</td><td class="text-end" id="tTot">0</td></tr></table>
+    <button class="btn btn-primary w-100 mt-3" type="submit" data-loading>Save quotation</button><a class="btn btn-light w-100 mt-2" href="{{ url_for('admin.enquiry_detail', eid=enq.id) }}">Cancel</a></div></div></div></div>
+</form>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}
